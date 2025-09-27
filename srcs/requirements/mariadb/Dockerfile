@@ -10,5 +10,7 @@ RUN apt-get update && \
 COPY ./init.sh /init.sh
 RUN chmod +x /init.sh
 
+RUN mkdir -p /var/lib/mysql && chown -R mysql:mysql /var/lib/mysql
+
 # 起動時に実行されるコマンド
 ENTRYPOINT ["/init.sh"]

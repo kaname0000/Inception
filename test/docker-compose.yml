@@ -1,0 +1,88 @@
+version: '3.8'
+
+services:
+  nginx:
+    build: ./nginx
+    container_name: nginx
+    restart: always
+    ports:
+      - "443:443"
+    volumes:
+      - wordpress_files:/var/www/html:ro
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    networks:
+      - wp-network
+    depends_on:
+      - wordpress
+
+  wordpress:
+    build: ./wordpress
+    container_name: wordpress
+    restart: always
+    environment:
+      WORDPRESS_DB_HOST: ${WORDPRESS_DB_HOST}
+      WORDPRESS_DB_NAME: ${WORDPRESS_DB_NAME}
+      WORDPRESS_DB_USER: ${WORDPRESS_DB_USER}
+      WORDPRESS_DB_PASSWORD_FILE: ${WORDPRESS_DB_PASSWORD_FILE}
+      WP_ADMIN_USER: ${WP_ADMIN_USER}
+      WP_ADMIN_PASSWORD_FILE: ${WP_ADMIN_PASSWORD_FILE}
+      WP_OTHER_ADMIN_USER: ${WP_OTHER_ADMIN_USER}
+      WP_OTHER_ADMIN_PASSWORD_FILE: ${WP_OTHER_ADMIN_PASSWORD_FILE}
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - wordpress_files:/var/www/html
+    networks:
+      - wp-network
+    depends_on:
+      - mariadb
+    secrets:
+      - db_root_password
+      - db_user_password
+      - wp_admin_password
+      - wp_other_admin_password
+
+  mariadb:
+    build: ./mariadb
+    container_name: mariadb
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: ${MYSQL_ROOT_PASSWORD_FILE}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD_FILE: ${MYSQL_PASSWORD_FILE}
+    volumes:
+      - wordpress_db:/var/lib/mysql
+    networks:
+      - wp-network
+    secrets:
+      - db_root_password
+      - db_user_password
+
+volumes:
+  wordpress_db:
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/yourlogin/data/wordpress_db
+      o: bind
+  wordpress_files:
+    driver: local
+    driver_opts:
+      type: none
+      device: /home/yourlogin/data/wordpress_files
+      o: bind
+
+networks:
+  wp-network:
+    driver: bridge
+
+secrets:
+  db_root_password:
+    file: ./secrets/db_root_password.txt
+  db_user_password:
+    file: ./secrets/db_user_password.txt
+  wp_admin_password:
+    file: ./secrets/wp_admin_password.txt
+  wp_other_admin_password:
+    file: ./secrets/wp_other_admin_password.txt
