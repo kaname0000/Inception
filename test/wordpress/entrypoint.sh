@@ -27,4 +27,4 @@ if [ ! -f wp-config.php ]; then
 fi
 
 # php-fpmをフォアグラウンドで起動
-php-fpm7 -F
+/usr/sbin/php-fpm -F

@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   nginx:
     build: ./nginx
@@ -41,6 +39,8 @@ services:
       - db_user_password
       - wp_admin_password
       - wp_other_admin_password
+    ports:
+    - "8080:80"
 
   mariadb:
     build: ./mariadb
@@ -64,13 +64,13 @@ volumes:
     driver: local
     driver_opts:
       type: none
-      device: /home/yourlogin/data/wordpress_db
+      device: /home/okaname/data/wordpress_db
       o: bind
   wordpress_files:
     driver: local
     driver_opts:
       type: none
-      device: /home/yourlogin/data/wordpress_files
+      device: /home/okaname/data/wordpress_files
       o: bind
 
 networks:
@@ -79,9 +79,9 @@ networks:
 
 secrets:
   db_root_password:
-    file: ./secrets/db_root_password.txt
+    file: ./secrets/db_root_password
   db_user_password:
-    file: ./secrets/db_user_password.txt
+    file: ./secrets/db_user_password
   wp_admin_password:
     file: ./secrets/wp_admin_password.txt
   wp_other_admin_password:
